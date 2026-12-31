@@ -1,0 +1,26 @@
+{
+  "name": "yearwatcher",
+  "version": "1.0.0",
+  "description": "An immersive New Year countdown and browser screensaver",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/geist": "^6.0.2",
+    "@phosphor-icons/react": "^2.1.10",
+    "motion": "^15.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
