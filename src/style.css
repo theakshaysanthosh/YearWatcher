@@ -69,7 +69,18 @@ h1 { text-wrap: balance; }
 .hero {
   position: absolute; z-index: 1; top: 15%; left: 0; width: 100%; display: flex;
   align-items: center; flex-direction: column; text-align: center; padding: 0 24px;
+  transition: top .7s var(--curve);
 }
+.hero-content { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.arrival .hero { top: 38%; }
+.arrival .celebration-title { max-width: none; font-size: clamp(60px, 8vw, 96px); }
+.next-year-link {
+  margin-top: 12px; padding: 4px 8px; background: transparent; color: var(--ink);
+  font-size: 16px; line-height: 24px; font-weight: 500; text-decoration: underline;
+  text-underline-offset: 4px; text-decoration-color: transparent;
+  transition: text-decoration-color .25s var(--curve);
+}
+.next-year-link:hover, .next-year-link:focus-visible { text-decoration-color: currentColor; }
 .heading-1 {
   max-width: 680px; font-size: 60px; line-height: 1; font-weight: 600; letter-spacing: -.04em;
   color: #102f48; background-image: linear-gradient(to right,#000000,#666666);
