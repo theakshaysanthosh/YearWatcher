@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Sun, Moon, CornersIn, Monitor } from '@phosphor-icons/react';
 import '@fontsource/geist/400.css';
 import '@fontsource/geist/500.css';
@@ -9,7 +10,7 @@ import Landscape from './Landscape';
 import Fireworks from './Fireworks';
 import Magnet from './components/Magnet';
 import CountUp from './components/CountUp';
-import { countdownState, pad } from './countdown';
+import { countdownState, remaining, pad } from './countdown';
 import './style.css';
 
 function App() {
@@ -18,14 +19,18 @@ function App() {
     try { return localStorage.getItem('yearwatcher-theme') === 'dark'; } catch { return false; }
   });
   const [saver, setSaver] = useState(false);
+  const [showNextYear, setShowNextYear] = useState(false);
+  const reducedMotion = useReducedMotion();
   const [notice, setNotice] = useState('');
   const saverOwnFull = useRef(false);
 
   const state = countdownState(now);
   // Development only preview of the midnight celebration.
   const preview = import.meta.env.DEV && new URLSearchParams(location.search).has('celebrate');
-  const celebrating = state.celebrating || preview;
-  const year = preview && !state.celebrating ? now.getFullYear() + 1 : state.year;
+  const celebrating = (state.celebrating || preview) && !showNextYear;
+  const currentYear = now.getFullYear();
+  const nextYear = currentYear + 1;
+  const nextValues = remaining(now);
   const time = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
 
   useEffect(() => {
@@ -71,10 +76,10 @@ function App() {
   }
 
   return <div className={'app ' + (dark || celebrating ? 'dark' : 'light') + (saver ? ' saver' : '')}>
-    <section className={'stage' + (celebrating ? ' celebrating' : '')} aria-label="New Year countdown">
+    <section className={'stage' + (celebrating ? ' celebrating' : '') + (!showNextYear ? ' arrival' : '')} aria-label="New Year countdown">
       <Landscape dark={dark || celebrating} />
       <div className="stage-wash" />
-      {celebrating && <Fireworks />}
+      {celebrating && !showNextYear && <Fireworks />}
       {!saver && <header className="topbar glass">
         <strong className="wordmark">YearWatcher</strong>
         <div className="local-clock"><span>Local time</span><b>{time}</b></div>
@@ -84,15 +89,25 @@ function App() {
         </div>
       </header>}
       <main id="countdown" className="hero" tabIndex="-1">
-        {celebrating ? <h1 className="heading-1 celebration-title" role="status">{year} is here.</h1> : <>
-          <h1 className="heading-1"><CountUp to={year} from={year} duration={0} trigger="load" /> is right around the corner</h1>
-          <div className="countdown-panel glass" role="timer" aria-label={state.values[0] + ' days, ' + state.values[1] + ' hours, ' + state.values[2] + ' minutes, ' + state.values[3] + ' seconds remaining'} aria-live="off">
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={showNextYear ? 'countdown' : 'arrival'} className="hero-content"
+          initial={{ opacity: 0, y: reducedMotion ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }}
+          transition={{ duration: reducedMotion ? 0 : 0.35, ease: 'easeInOut' }}>
+        {!showNextYear ? <>
+          <h1 className="heading-1 celebration-title">{currentYear} is here.</h1>
+          <button className="next-year-link" onClick={() => setShowNextYear(true)}>Excited for {nextYear} already?</button>
+        </> : <>
+          <h1 className="heading-1"><CountUp to={nextYear} from={nextYear} duration={0} trigger="load" /> is right around the corner</h1>
+          <div className="countdown-panel glass" role="timer" aria-label={nextValues[0] + ' days, ' + nextValues[1] + ' hours, ' + nextValues[2] + ' minutes, ' + nextValues[3] + ' seconds remaining'} aria-live="off">
             {['Days','Hours','Minutes','Seconds'].map((label, i) => <div className="time-unit" key={label}>
-              <span className="time-value" aria-hidden="true">{pad(state.values[i])}</span>
+              <span className="time-value" aria-hidden="true">{pad(nextValues[i])}</span>
               <span className="caption-3 unit-label" aria-hidden="true">{label}</span>
             </div>)}
           </div>
         </>}
+        </motion.div>
+        </AnimatePresence>
         <p className="credit body-3">Made with love by <a href="https://www.instagram.com/theakshaysanthosh" target="_blank" rel="noopener noreferrer">@theakshaysanthosh</a></p>
       </main>
       {!saver ? <div className="stage-bottom">
